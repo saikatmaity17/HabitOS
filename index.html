@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HabitOS Monarch Edition</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #0a0a0f;
+      --bg-secondary: #12121a;
+      --bg-card: rgba(18, 18, 26, 0.85);
+      --accent-cyan: #00f5ff;
+      --accent-purple: #8b5cf6;
+      --accent-gold: #f59e0b;
+      --accent-red: #ef4444;
+      --accent-green: #10b981;
+      --text-primary: #f0f0f5;
+      --text-secondary: #a0a0b0;
+      --text-muted: #606070;
+      --border-subtle: rgba(255,255,255,0.06);
+      --border-glow: rgba(0,245,255,0.2);
+      --shadow-glow: 0 0 20px rgba(0,245,255,0.15);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    .grid-bg {
+      background-image: linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+      background-size: 50px 50px;
+    }
+    .sidebar { width: 260px; background: var(--bg-secondary); border-right: 1px solid var(--border-subtle); position: fixed; top:0; left:0; bottom:0; overflow-y:auto; z-index:50; }
+    .sidebar-logo { padding: 16px 20px; border-bottom: 1px solid var(--border-subtle); display:flex; align-items:center; gap:10px; }
+    .sidebar-logo .crown { width:28px; height:28px; color: var(--accent-cyan); filter: drop-shadow(0 0 8px rgba(0,245,255,0.4)); }
+    .sidebar-logo span { font-weight:800; font-size:18px; letter-spacing:-0.5px; color:var(--text-primary); }
+    .player-mini { padding:16px 20px; border-bottom:1px solid var(--border-subtle); }
+    .player-mini .level-badge { width:40px; height:40px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:16px; font-family:'JetBrains Mono', monospace; }
+    .xp-bar { height:4px; background:rgba(255,255,255,0.05); border-radius:2px; overflow:hidden; margin-top:8px; }
+    .xp-bar-fill { height:100%; border-radius:2px; transition: width 0.5s ease; }
+    .nav-item { display:flex; align-items:center; gap:12px; padding:10px 16px; margin:4px 12px; border-radius:8px; cursor:pointer; transition:all 0.2s; color:var(--text-secondary); font-size:14px; font-weight:500; text-decoration:none; }
+    .nav-item:hover { background:rgba(255,255,255,0.04); color:var(--text-primary); }
+    .nav-item.active { background:rgba(0,245,255,0.08); color:var(--accent-cyan); }
+    .nav-item svg { width:18px; height:18px; flex-shrink:0; }
+    .main { margin-left:260px; min-height:100vh; }
+    .topbar { height:64px; border-bottom:1px solid var(--border-subtle); display:flex; align-items:center; justify-content:space-between; padding:0 28px; background:rgba(18,18,26,0.7); backdrop-filter:blur(12px); position:sticky; top:0; z-index:40; }
+    .page-content { padding:28px; max-width:1400px; }
+    .card { background:var(--bg-card); border:1px solid var(--border-subtle); border-radius:12px; padding:20px; transition:all 0.3s; backdrop-filter:blur(8px); }
+    .card:hover { border-color:var(--border-glow); box-shadow:var(--shadow-glow); }
+    .card-glow { border-color:var(--border-glow); box-shadow:var(--shadow-glow); }
+    .btn { display:inline-flex; align-items:center; gap:6px; padding:8px 16px; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer; border:1px solid transparent; transition:all 0.2s; background:none; color:var(--text-primary); font-family:inherit; }
+    .btn-primary { background:rgba(0,245,255,0.12); color:var(--accent-cyan); border-color:rgba(0,245,255,0.25); }
+    .btn-primary:hover { background:rgba(0,245,255,0.2); border-color:rgba(0,245,255,0.4); }
+    .btn-ghost { color:var(--text-secondary); }
+    .btn-ghost:hover { background:rgba(255,255,255,0.05); color:var(--text-primary); }
+    .btn-success { background:rgba(16,185,129,0.12); color:var(--accent-green); border-color:rgba(16,185,129,0.25); }
+    .btn-success:hover { background:rgba(16,185,129,0.2); }
+    .btn-danger { background:rgba(239,68,68,0.12); color:var(--accent-red); border-color:rgba(239,68,68,0.25); }
+    .input { width:100%; padding:10px 14px; border-radius:8px; background:rgba(255,255,255,0.04); border:1px solid var(--border-subtle); color:var(--text-primary); font-size:13px; font-family:inherit; outline:none; transition:all 0.2s; }
+    .input:focus { border-color:var(--accent-cyan); }
+    .input::placeholder { color:var(--text-muted); }
+    .select { appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23606070' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 12px center; padding-right:32px; }
+    .progress-track { height:6px; background:rgba(255,255,255,0.05); border-radius:3px; overflow:hidden; }
+    .progress-fill { height:100%; border-radius:3px; transition:width 0.6s ease; }
+    .badge { display:inline-flex; align-items:center; padding:3px 10px; border-radius:20px; font-size:11px; font-weight:600; }
+    .habit-card { display:flex; align-items:center; gap:14px; padding:14px; border-radius:10px; border:1px solid var(--border-subtle); background:rgba(255,255,255,0.02); transition:all 0.2s; cursor:pointer; }
+    .habit-card:hover { border-color:var(--border-glow); }
+    .habit-card.completed { border-color:rgba(16,185,129,0.3); background:rgba(16,185,129,0.05); }
+    .habit-icon { width:42px; height:42px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0; }
+    .stat-card { text-align:center; padding:16px; }
+    .stat-value { font-family:'JetBrains Mono', monospace; font-size:28px; font-weight:700; line-height:1; }
+    .stat-label { font-size:11px; color:var(--text-muted); margin-top:6px; text-transform:uppercase; letter-spacing:0.5px; }
+    .heatmap-day { width:14px; height:14px; border-radius:3px; transition:all 0.2s; cursor:pointer; }
+    .heatmap-day:hover { transform:scale(1.3); }
+    .notification-item { display:flex; gap:10px; padding:10px; border-radius:8px; transition:background 0.2s; cursor:pointer; }
+    .notification-item:hover { background:rgba(255,255,255,0.03); }
+    .notification-dot { width:8px; height:8px; border-radius:50%; margin-top:4px; flex-shrink:0; }
+    .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.6); backdrop-filter:blur(4px); z-index:100; display:flex; align-items:center; justify-content:center; padding:20px; opacity:0; pointer-events:none; transition:opacity 0.3s; }
+    .modal-overlay.active { opacity:1; pointer-events:auto; }
+    .modal { background:var(--bg-secondary); border:1px solid var(--border-subtle); border-radius:16px; padding:28px; width:100%; max-width:480px; transform:translateY(20px); transition:transform 0.3s; }
+    .modal-overlay.active .modal { transform:translateY(0); }
+    .page-title { font-size:24px; font-weight:700; margin-bottom:4px; }
+    .page-subtitle { font-size:13px; color:var(--text-muted); margin-bottom:24px; }
+    .rank-badge { display:inline-flex; align-items:center; justify-content:center; padding:6px 14px; border-radius:8px; font-weight:800; font-size:14px; font-family:'JetBrains Mono', monospace; }
+    .xp-float { position:fixed; pointer-events:none; font-family:'JetBrains Mono', monospace; font-weight:700; font-size:18px; color:var(--accent-cyan); text-shadow:0 0 10px rgba(0,245,255,0.5); z-index:200; animation:floatUp 1.2s ease-out forwards; }
+    @keyframes floatUp { 0%{opacity:1;transform:translateY(0) scale(1);} 100%{opacity:0;transform:translateY(-60px) scale(1.3);} }
+    @keyframes pulseGlow { 0%,100%{box-shadow:0 0 15px rgba(0,245,255,0.15);} 50%{box-shadow:0 0 30px rgba(0,245,255,0.3);} }
+    .pulse-glow { animation:pulseGlow 2s ease-in-out infinite; }
+    .fade-in { animation:fadeIn 0.4s ease-out; }
+    @keyframes fadeIn { from{opacity:0;transform:translateY(10px);} to{opacity:1;transform:translateY(0);} }
+    ::-webkit-scrollbar { width:6px; height:6px; }
+    ::-webkit-scrollbar-track { background:transparent; }
+    ::-webkit-scrollbar-thumb { background:rgba(255,255,255,0.1); border-radius:3px; }
+    ::-webkit-scrollbar-thumb:hover { background:rgba(255,255,255,0.2); }
+    .tooltip { position:relative; }
+    .tooltip:hover::after { content:attr(data-tip); position:absolute; bottom:calc(100% + 6px); left:50%; transform:translateX(-50%); background:var(--bg-secondary); border:1px solid var(--border-subtle); padding:6px 10px; border-radius:6px; font-size:11px; white-space:nowrap; z-index:50; }
+    .hidden { display:none !important; }
+    .flex { display:flex; }
+    .items-center { align-items:center; }
+    .justify-between { justify-content:space-between; }
+    .gap-2 { gap:8px; }
+    .gap-3 { gap:12px; }
+    .gap-4 { gap:16px; }
+    .mt-1 { margin-top:4px; }
+    .mt-2 { margin-top:8px; }
+    .mt-3 { margin-top:12px; }
+    .mt-4 { margin-top:16px; }
+    .mb-1 { margin-bottom:4px; }
+    .mb-2 { margin-bottom:8px; }
+    .mb-3 { margin-bottom:12px; }
+    .mb-4 { margin-bottom:16px; }
+    .p-2 { padding:8px; }
+    .p-3 { padding:12px; }
+    .px-3 { padding-left:12px; padding-right:12px; }
+    .py-2 { padding-top:8px; padding-bottom:8px; }
+    .text-xs { font-size:11px; }
+    .text-sm { font-size:13px; }
+    .text-lg { font-size:18px; }
+    .text-xl { font-size:20px; }
+    .font-mono { font-family:'JetBrains Mono', monospace; }
+    .font-bold { font-weight:700; }
+    .font-semibold { font-weight:600; }
+    .text-primary { color:var(--text-primary); }
+    .text-secondary { color:var(--text-secondary); }
+    .text-muted { color:var(--text-muted); }
+    .text-cyan { color:var(--accent-cyan); }
+    .text-gold { color:var(--accent-gold); }
+    .text-green { color:var(--accent-green); }
+    .text-red { color:var(--accent-red); }
+    .text-purple { color:var(--accent-purple); }
+    .truncate { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .w-full { width:100%; }
+    .h-full { height:100%; }
+    .grid { display:grid; }
+    .grid-cols-2 { grid-template-columns:repeat(2,1fr); }
+    .grid-cols-3 { grid-template-columns:repeat(3,1fr); }
+    .grid-cols-4 { grid-template-columns:repeat(4,1fr); }
+    .grid-cols-6 { grid-template-columns:repeat(6,1fr); }
+    .gap-3 { gap:12px; }
+    .gap-4 { gap:16px; }
+    .space-y > * + * { margin-top:12px; }
+    .flex-wrap { flex-wrap:wrap; }
+    .flex-col { flex-direction:column; }
+    .flex-1 { flex:1; }
+    .flex-shrink-0 { flex-shrink:0; }
+    .min-w-0 { min-width:0; }
+    .text-center { text-align:center; }
+    .rounded-lg { border-radius:8px; }
+    .rounded-xl { border-radius:12px; }
+    .bg-white-5 { background:rgba(255,255,255,0.05); }
+    .border-subtle { border:1px solid var(--border-subtle); }
+    .relative { position:relative; }
+    .overflow-hidden { overflow:hidden; }
+    .cursor-pointer { cursor:pointer; }
+    .transition { transition:all 0.2s; }
+    .hover-scale:hover { transform:scale(1.02); }
+    @media (max-width:768px) {
+      .sidebar { width:64px; }
+      .sidebar-logo span, .player-mini, .nav-item span { display:none; }
+      .nav-item { justify-content:center; padding:12px; margin:4px 6px; }
+      .main { margin-left:64px; }
+      .grid-cols-4 { grid-template-columns:repeat(2,1fr); }
+      .grid-cols-6 { grid-template-columns:repeat(3,1fr); }
+    }
+  </style>
+</head>
+<body class="grid-bg">
+
+<div class="sidebar">
+  <div class="sidebar-logo">
+    <svg class="crown" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg>
+    <span>HabitOS</span>
+  </div>
+  <div class="player-mini">
+    <div class="flex items-center gap-3">
+      <div class="level-badge" id="miniLevelBadge" style="background:rgba(0,245,255,0.15);color:var(--accent-cyan);border:1px solid rgba(0,245,255,0.3);box-shadow:0 0 12px rgba(0,245,255,0.2);">1</div>
+      <div class="min-w-0">
+        <div class="font-semibold text-sm" id="miniRank">E Rank Hunter</div>
+        <div class="text-xs text-muted" id="miniLevel">Lv.1</div>
+      </div>
+    </div>
+    <div class="xp-bar"><div class="xp-bar-fill" id="miniXPBar" style="width:0%;background:var(--accent-cyan);box-shadow:0 0 8px rgba(0,245,255,0.4);"></div></div>
+  </div>
+  <nav style="padding:8px 0;">
+    <a href="#" class="nav-item active" onclick="showPage('dashboard')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      <span>Dashboard</span>
+    </a>
+    <a href="#" class="nav-item" onclick="showPage('habits')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+      <span>Habits</span>
+    </a>
+    <a href="#" class="nav-item" onclick="showPage('quests')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/><path d="M19 21l2-2"/></svg>
+      <span>Quests</span>
+    </a>
+    <a href="#" class="nav-item" onclick="showPage('analytics')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+      <span>Analytics</span>
+    </a>
+    <a href="#" class="nav-item" onclick="showPage('achievements')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>
+      <span>Achievements</span>
+    </a>
+    <a href="#" class="nav-item" onclick="showPage('shadowarmy')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+      <span>Shadow Army</span>
+    </a>
+    <a href="#" class="nav-item" onclick="showPage('settings')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.17 15 1.65 1.65 0 002.5 14V12a2 2 0 012-2 1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      <span>Settings</span>
+    </a>
+  </nav>
+</div>
+
+<div class="main">
+  <div class="topbar">
+    <div class="flex items-center gap-2">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-purple)" stroke-width="2"><path d="M12 2a10 10 0 100 20 10 10 0 000-20z"/><path d="M12 6v6l4 2"/></svg>
+      <span class="text-sm text-secondary" id="currentDate"></span>
+    </div>
+    <div class="flex items-center gap-4">
+      <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg" style="background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.2);">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent-gold)" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10"/></svg>
+        <span class="text-sm font-semibold text-gold" id="streakDisplay">0 Day Streak</span>
+      </div>
+      <div class="relative">
+        <button class="btn btn-ghost" onclick="toggleNotifications()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+          <span id="notifBadge" class="hidden" style="position:absolute;top:-2px;right:-2px;width:16px;height:16px;border-radius:50%;background:var(--accent-red);color:white;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;">0</span>
+        </button>
+        <div id="notifPanel" class="hidden" style="position:absolute;right:0;top:48px;width:320px;max-height:400px;overflow-y:auto;background:var(--bg-secondary);border:1px solid var(--border-subtle);border-radius:12px;box-shadow:0 20px 40px rgba(0,0,0,0.4);z-index:50;">
+          <div style="padding:12px 16px;border-bottom:1px solid var(--border-subtle);font-weight:600;">System Messages</div>
+          <div id="notifList" style="padding:8px;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-content" id="pageContent"></div>
+</div>
+
+<div class="modal-overlay" id="modal">
+  <div class="modal" id="modalContent"></div>
+</div>
+
+<script>
+// ============================
+// HABITOS MONARCH EDITION
+// Single-File Offline App
+// ============================
+
+const RANKS = ['E','D','C','B','A','S','National','Monarch'];
+const RANK_COLORS = { E:'#6b7280', D:'#22c55e', C:'#3b82f6', B:'#8b5cf6', A:'#f59e0b', S:'#ef4444', National:'#ec4899', Monarch:'#00f5ff' };
+const RANK_TITLES = { E:'E Rank Hunter', D:'D Rank Hunter', C:'C Rank Hunter', B:'B Rank Hunter', A:'A Rank Hunter', S:'S Rank Hunter', National:'National Level Hunter', Monarch:'Shadow Monarch' };
+const RANK_REQ = { E:{xp:0,c:0,q:0}, D:{xp:1000,c:30,q:5}, C:{xp:5000,c:50,q:15}, B:{xp:20000,c:65,q:30}, A:{xp:75000,c:75,q:60}, S:{xp:250000,c:85,q:120}, National:{xp:750000,c:92,q:250}, Monarch:{xp:2000000,c:98,q:500} };
+const CATS = { fitness:'Fitness', learning:'Learning', focus:'Focus', discipline:'Discipline', mental:'Mental', creative:'Creative', social:'Social', career:'Career' };
+const CAT_COLORS = { fitness:'#ef4444', learning:'#3b82f6', focus:'#8b5cf6', discipline:'#f59e0b', mental:'#10b981', creative:'#ec4899', social:'#06b6d4', career:'#6366f1' };
+const CAT_ICONS = { fitness:'💪', learning:'📚', focus:'🎯', discipline:'🛡️', mental:'🧠', creative:'🎨', social:'👥', career:'💼' };
+const HABIT_TYPES = { binary:'Binary', quantity:'Quantity', time:'Time', score:'Score' };
+const ACHIEVEMENTS = [
+  {id:'first_blood',title:'First Blood',desc:'Complete your first habit.',rarity:'common',max:1},
+  {id:'streak_7',title:'7 Day Streak',desc:'7-day streak on any habit.',rarity:'common',max:7},
+  {id:'streak_30',title:'30 Day Streak',desc:'30-day streak on any habit.',rarity:'rare',max:30},
+  {id:'streak_100',title:'100 Day Streak',desc:'100-day streak on any habit.',rarity:'epic',max:100},
+  {id:'streak_365',title:'365 Day Streak',desc:'One year streak.',rarity:'legendary',max:365},
+  {id:'quest_hunter',title:'Quest Hunter',desc:'Complete 25 quests.',rarity:'common',max:25},
+  {id:'level_50',title:'Elite Hunter',desc:'Reach Level 50.',rarity:'rare',max:50},
+  {id:'level_100',title:'Legendary Hunter',desc:'Reach Level 100.',rarity:'epic',max:100},
+  {id:'rank_s',title:'S Rank Achieved',desc:'Reach S Rank.',rarity:'legendary',max:1},
+  {id:'rank_monarch',title:'Shadow Monarch',desc:'Reach Monarch Rank.',rarity:'mythic',max:1},
+  {id:'shadow_army',title:'Shadow Army',desc:'Collect 10 companions.',rarity:'rare',max:10},
+  {id:'book_worm',title:'Book Worm',desc:'Read 1000 pages total.',rarity:'rare',max:1000},
+];
+const RARITY_COLORS = { common:'#6b7280', rare:'#3b82f6', epic:'#8b5cf6', legendary:'#f59e0b', mythic:'#ef4444' };
+const COMPANION_STAGES = ['Egg','Hatchling','Juvenile','Adult','Awakened','Ascended'];
+const COMPANION_STAGE_THRESHOLDS = [0,3,14,30,60,100];
+const COMPANION_EMOJIS = { warrior:'⚔️', scholar:'📚', monk:'🧘', hacker:'💻', rogue:'🗡️', guardian:'🛡️' };
+
+function uid() { return Date.now().toString(36)+Math.random().toString(36).substr(2,5); }
+function today() { return new Date().toISOString().split('T')[0]; }
+function daysAgo(n) { const d=new Date(); d.setDate(d.getDate()-n); return d.toISOString().split('T')[0]; }
+function formatDate(d) { const date=new Date(d); return date.toLocaleDateString('en-US',{month:'short',day:'numeric'}); }
+function formatNum(n) { return n>=1000000?(n/1e6).toFixed(1)+'M':n>=1000?(n/1000).toFixed(1)+'K':n; }
+function xpForLevel(l) { return Math.round(100*Math.pow(l,1.5)); }
+function getXPBonus(streak) { if(streak>=365)return 2; if(streak>=100)return 1.5; if(streak>=30)return 1.25; if(streak>=7)return 1.1; return 1; }
+
+let state = loadState();
+let currentPage = 'dashboard';
+let notifications = [];
+
+function loadState() {
+  const raw = localStorage.getItem('habitos_v2');
+  if(raw) return JSON.parse(raw);
+  return {
+    player:{level:1,xp:0,rank:'E',questsCompleted:0,currentStreak:0,longestStreak:0,healthScore:0,growthScore:0,consistency:0},
+    stats:{strength:1,intelligence:1,focus:1,discipline:1,knowledge:1,mental_endurance:1},
+    habits:[
+      {id:uid(),name:'Workout',type:'binary',category:'fitness',xpReward:50,color:'#ef4444',icon:'💪',created:today(),order:0},
+      {id:uid(),name:'Meditation',type:'binary',category:'mental',xpReward:40,color:'#10b981',icon:'🧘',created:today(),order:1},
+      {id:uid(),name:'Reading',type:'quantity',category:'learning',xpReward:25,targetValue:20,targetUnit:'pages',color:'#3b82f6',icon:'📚',created:today(),order:2},
+      {id:uid(),name:'Deep Work',type:'time',category:'focus',xpReward:100,targetValue:60,targetUnit:'min',color:'#8b5cf6',icon:'🎯',created:today(),order:3},
+      {id:uid(),name:'Cybersecurity Study',type:'time',category:'learning',xpReward:150,targetValue:60,targetUnit:'min',color:'#6366f1',icon:'🛡️',created:today(),order:4},
+      {id:uid(),name:'Coding',type:'time',category:'career',xpReward:80,targetValue:60,targetUnit:'min',color:'#06b6d4',icon:'💻',created:today(),order:5},
+      {id:uid(),name:'Water Intake',type:'quantity',category:'fitness',xpReward:30,targetValue:8,targetUnit:'glasses',color:'#06b6d4',icon:'💧',created:today(),order:6},
+    ],
+    logs:[], quests:[], achievements:[], companions:[], goals:[], settings:{theme:'dark'},
+    firstVisit:true
+  };
+}
+
+function saveState() { localStorage.setItem('habitos_v2',JSON.stringify(state)); }
+
+function initCompanions() {
+  if(!state.companions.length) {
+    state.companions = state.habits.map(h => {
+      const typeMap = {fitness:'warrior',learning:'scholar',mental:'monk',focus:'guardian',discipline:'guardian',creative:'rogue',social:'rogue',career:'hacker'};
+      return {id:uid(),name:'Shadow of '+h.name,type:typeMap[h.category]||'warrior',stage:0,habitId:h.id,level:1,xp:0,streak:0,maxStreak:0,image:COMPANION_EMOJIS[typeMap[h.category]]||'👤'};
+    });
+    saveState();
+  }
+}
+
+function initAchievements() {
+  if(!state.achievements.length) {
+    state.achievements = ACHIEVEMENTS.map(a => ({...a,progress:0,unlockedAt:null}));
+    saveState();
+  }
+}
+
+function getStreak(habitId) {
+  const logs = state.logs.filter(l=>l.habitId===habitId&&l.completed).sort((a,b)=>b.date.localeCompare(a.date));
+  if(!logs.length) return 0;
+  const todayStr = today();
+  const yesterday = daysAgo(1);
+  if(logs[0].date!==todayStr && logs[0].date!==yesterday) return 0;
+  let streak=1;
+  for(let i=1;i<logs.length;i++) {
+    const prev = new Date(logs[i-1].date), curr = new Date(logs[i].date);
+    if((prev-curr)/(1000*60*60*24)===1) streak++; else break;
+  }
+  return streak;
+}
+
+function getMaxStreak(habitId) {
+  const logs = state.logs.filter(l=>l.habitId===habitId&&l.completed).sort((a,b)=>a.date.localeCompare(b.date));
+  if(!logs.length) return 0;
+  let max=1, cur=1;
+  for(let i=1;i<logs.length;i++) {
+    const prev = new Date(logs[i-1].date), curr = new Date(logs[i].date);
+    if((curr-prev)/(1000*60*60*24)===1) { cur++; max=Math.max(max,cur); } else cur=1;
+  }
+  return max;
+}
+
+function getConsistency(habitId) {
+  const logs = state.logs.filter(l=>l.habitId===habitId);
+  const completed = new Set(logs.filter(l=>l.completed).map(l=>l.date)).size;
+  return Math.min(100, Math.round((completed/30)*100));
+}
+
+function calcXP(habit, value) {
+  let base = habit.xpReward || 50;
+  if(habit.type==='quantity' && value && habit.targetValue) base = Math.round(base * Math.min(value/habit.targetValue, 1.5));
+  if(habit.type==='time' && value && habit.targetValue) base = Math.round(base * Math.min(value/habit.targetValue, 2));
+  if(habit.type==='score' && value) base = Math.round(base * (value/5));
+  const streak = getStreak(habit.id);
+  return Math.round(base * getXPBonus(streak));
+}
+
+function addXP(xp) {
+  const player = state.player;
+  player.xp += xp;
+  const needed = xpForLevel(player.level);
+  while(player.xp >= needed) {
+    player.xp -= needed;
+    player.level++;
+    addNotif('level_up','LEVEL UP!','You reached Level '+player.level,{xp:player.xp});
+  }
+  player.xpToNext = xpForLevel(player.level);
+  checkRank();
+  updateStreaks();
+  saveState();
+  renderSidebar();
+}
+
+function checkRank() {
+  const p = state.player;
+  const idx = RANKS.indexOf(p.rank);
+  if(idx >= RANKS.length-1) return;
+  const next = RANKS[idx+1];
+  const req = RANK_REQ[next];
+  let totalXP = p.xp;
+  for(let i=1;i<p.level;i++) totalXP += xpForLevel(i);
+  if(totalXP >= req.xp && p.consistency >= req.c && p.questsCompleted >= req.q) {
+    p.rank = next;
+    addNotif('rank_up','RANK UP!','Ascended to '+RANK_TITLES[next]+'!');
+  }
+}
+
+function updateStreaks() {
+  const allLogs = state.logs.filter(l=>l.completed);
+  const dates = [...new Set(allLogs.map(l=>l.date))].sort().reverse();
+  let streak = 0;
+  const todayStr = today();
+  const yesterday = daysAgo(1);
+  if(dates[0]===todayStr || dates[0]===yesterday) {
+    streak = 1;
+    for(let i=1;i<dates.length;i++) {
+      const prev = new Date(dates[i-1]), curr = new Date(dates[i]);
+      if((prev-curr)/(1000*60*60*24)===1) streak++; else break;
+    }
+  }
+  state.player.currentStreak = streak;
+  state.player.longestStreak = Math.max(state.player.longestStreak, streak);
+  const active = state.habits.length;
+  const todayLogs = state.logs.filter(l=>l.date===todayStr&&l.completed);
+  state.player.consistency = active ? Math.round((todayLogs.length/active)*100) : 0;
+  state.player.healthScore = Math.round(state.player.consistency * 0.8);
+  state.player.growthScore = Math.round((state.player.level * 2 + state.player.consistency) / 3);
+}
+
+function addNotif(type, title, message, rewards) {
+  const notif = {id:uid(),type,title,message,rewards,rewards,timestamp:new Date().toISOString(),read:false};
+  notifications.unshift(notif);
+  if(notifications.length > 50) notifications.pop();
+  updateNotifBadge();
+}
+
+function updateNotifBadge() {
+  const unread = notifications.filter(n=>!n.read).length;
+  const badge = document.getElementById('notifBadge');
+  if(badge) { badge.textContent = unread; badge.style.display = unread ? 'flex' : 'none'; }
+}
+
+function completeHabit(habitId, value) {
+  const habit = state.habits.find(h=>h.id===habitId);
+  if(!habit) return;
+  const todayStr = today();
+  const existing = state.logs.find(l=>l.habitId===habitId && l.date===todayStr);
+  if(existing && habit.type==='binary') return;
+  const xp = calcXP(habit, value);
+  if(existing) { existing.value = (existing.value||0)+(value||0); existing.completed=true; }
+  else state.logs.push({id:uid(),habitId,date:todayStr,completed:true,value:value||undefined,notes:'',created:new Date().toISOString()});
+  
+  // Stat rewards
+  const statMap = {fitness:'strength',learning:'intelligence',focus:'focus',discipline:'discipline',mental:'mental_endurance',career:'discipline'};
+  if(statMap[habit.category]) state.stats[statMap[habit.category]] += 0.5;
+  
+  addXP(xp);
+  
+  // Float XP
+  showXPFLoat(xp);
+  
+  // Update companion
+  const companion = state.companions.find(c=>c.habitId===habitId);
+  if(companion) {
+    companion.streak = getStreak(habitId);
+    companion.maxStreak = Math.max(companion.maxStreak, companion.streak);
+    companion.level = Math.floor(companion.streak/7)+1;
+    for(let i=COMPANION_STAGE_THRESHOLDS.length-1;i>=0;i--) {
+      if(companion.streak >= COMPANION_STAGE_THRESHOLDS[i]) { companion.stage = i; break; }
+    }
+  }
+  
+  checkAchievements();
+  saveState();
+  if(currentPage==='dashboard') renderDashboard();
+  else if(currentPage==='habits') renderHabits();
+  else if(currentPage==='shadowarmy') renderShadowArmy();
+}
+
+function showXPFLoat(xp) {
+  const el = document.createElement('div');
+  el.className = 'xp-float';
+  el.textContent = '+'+xp+' XP';
+  el.style.left = (window.innerWidth/2 + (Math.random()*100-50))+'px';
+  el.style.top = (window.innerHeight/2 + (Math.random()*50-25))+'px';
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(), 1200);
+}
+
+function checkAchievements() {
+  const p = state.player;
+  state.achievements.forEach(a => {
+    if(a.unlockedAt) return;
+    let prog = 0;
+    if(a.id==='first_blood') prog = state.logs.some(l=>l.completed) ? 1 : 0;
+    else if(a.id.startsWith('streak_')) {
+      const target = parseInt(a.id.split('_')[1]);
+      prog = Math.min(target, Math.max(...state.habits.map(h=>getStreak(h.id)),0));
+    }
+    else if(a.id==='quest_hunter') prog = p.questsCompleted;
+    else if(a.id.startsWith('level_')) prog = Math.min(p.level, parseInt(a.id.split('_')[1]));
+    else if(a.id==='rank_s') prog = ['S','National','Monarch'].includes(p.rank)?1:0;
+    else if(a.id==='rank_monarch') prog = p.rank==='Monarch'?1:0;
+    else if(a.id==='shadow_army') prog = state.companions.length;
+    else if(a.id==='book_worm') {
+      const readHabit = state.habits.find(h=>h.name.toLowerCase().includes('read'));
+      prog = readHabit ? state.logs.filter(l=>l.habitId===readHabit.id&&l.value).reduce((s,l)=>s+(l.value||0),0) : 0;
+    }
+    a.progress = prog;
+    if(prog >= a.max) {
+      a.unlockedAt = new Date().toISOString();
+      addNotif('achievement','Achievement Unlocked!','Earned: '+a.title+' ('+a.rarity+')');
+    }
+  });
+  saveState();
+}
+
+function createQuest(data) {
+  const quest = {id:uid(),...data,status:'active',currentValue:0,createdAt:new Date().toISOString()};
+  state.quests.push(quest);
+  saveState();
+  renderQuests();
+  closeModal();
+}
+
+function completeQuest(questId) {
+  const quest = state.quests.find(q=>q.id===questId);
+  if(!quest || quest.status!=='active') return;
+  quest.status = 'completed';
+  quest.completedAt = new Date().toISOString();
+  state.player.questsCompleted++;
+  addXP(quest.xpReward);
+  addNotif('quest','Quest Completed!',quest.title+' completed! +' + quest.xpReward + ' XP');
+  checkRank();
+  checkAchievements();
+  saveState();
+  renderQuests();
+  renderSidebar();
+}
+
+// ============================
+// RENDER FUNCTIONS
+// ============================
+
+function renderSidebar() {
+  const p = state.player;
+  const rankColor = RANK_COLORS[p.rank];
+  const badge = document.getElementById('miniLevelBadge');
+  if(badge) {
+    badge.textContent = p.level;
+    badge.style.background = rankColor+'20';
+    badge.style.color = rankColor;
+    badge.style.borderColor = rankColor+'40';
+    badge.style.boxShadow = '0 0 12px '+rankColor+'30';
+  }
+  document.getElementById('miniRank').textContent = RANK_TITLES[p.rank];
+  document.getElementById('miniLevel').textContent = 'Lv.'+p.level;
+  const xpPct = p.xpToNext ? Math.round((p.xp/p.xpToNext)*100) : 0;
+  const bar = document.getElementById('miniXPBar');
+  if(bar) { bar.style.width = xpPct+'%'; bar.style.background = rankColor; }
+  document.getElementById('streakDisplay').textContent = p.currentStreak + ' Day Streak';
+  document.getElementById('currentDate').textContent = new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+}
+
+function renderPage() {
+  const content = document.getElementById('pageContent');
+  content.innerHTML = '';
+  content.className = 'page-content fade-in';
+  if(currentPage==='dashboard') renderDashboard();
+  else if(currentPage==='habits') renderHabits();
+  else if(currentPage==='quests') renderQuests();
+  else if(currentPage==='analytics') renderAnalytics();
+  else if(currentPage==='achievements') renderAchievements();
+  else if(currentPage==='shadowarmy') renderShadowArmy();
+  else if(currentPage==='settings') renderSettings();
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(el => {
+    if(el.getAttribute('onclick').includes("'"+currentPage+"'")) el.classList.add('active');
+  });
+}
+
+function renderDashboard() {
+  const p = state.player;
+  const todayStr = today();
+  const todayLogs = state.logs.filter(l=>l.date===todayStr&&l.completed);
+  const completedIds = new Set(todayLogs.map(l=>l.habitId));
+  const incomplete = state.habits.filter(h=>!completedIds.has(h.id));
+  const activeQuests = state.quests.filter(q=>q.status==='active');
+  const rankColor = RANK_COLORS[p.rank];
+  const rankIdx = RANKS.indexOf(p.rank);
+  const rankProgress = rankIdx < RANKS.length-1 ? Math.round((p.consistency/100 + p.growthScore/100 + p.questsCompleted/RANK_REQ[RANKS[rankIdx+1]].q)/3*100) : 100;
+  
+  let html = `
+    <div class="card card-glow mb-4" style="position:relative;overflow:hidden;">
+      <div style="position:absolute;inset:0;opacity:0.1;background:radial-gradient(circle at 30% 50%, ${rankColor}40, transparent 60%);"></div>
+      <div style="position:relative;display:flex;gap:24px;flex-wrap:wrap;">
+        <div style="text-align:center;">
+          <div style="width:90px;height:90px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:800;font-family:'JetBrains Mono',monospace;position:relative;" class="pulse-glow"
+            style="background:${rankColor}15;border:2px solid ${rankColor}40;color:${rankColor};box-shadow:0 0 30px ${rankColor}30;">
+            ${p.rank}
+          </div>
+          <div class="text-sm font-semibold mt-2" style="color:${rankColor}">${RANK_TITLES[p.rank]}</div>
+        </div>
+        <div style="flex:1;min-width:280px;">
+          <div class="grid grid-cols-4 gap-3 mb-4">
+            ${[['Level',p.level,'⭐',rankColor],['Quests',p.questsCompleted,'🏆','#f59e0b'],['Streak',p.currentStreak,'🔥','#ef4444'],['Best',p.longestStreak,'⚡','#00f5ff']].map(([label,val,icon,color])=>`
+              <div class="text-center">
+                <div class="flex items-center justify-center gap-1 mb-1"><span style="font-size:12px">${icon}</span><span class="text-xs text-muted">${label}</span></div>
+                <div class="stat-value" style="color:${color}">${val}</div>
+              </div>
+            `).join('')}
+          </div>
+          <div class="mb-3">
+            <div class="flex justify-between text-sm mb-1"><span class="text-secondary">XP Progress</span><span class="font-mono">${p.xp.toLocaleString()} / ${p.xpToNext ? p.xpToNext.toLocaleString() : 'MAX'} XP</span></div>
+            <div class="progress-track"><div class="progress-fill" style="width:${p.xpToNext ? Math.round(p.xp/p.xpToNext*100) : 100}%;background:${rankColor};box-shadow:0 0 10px ${rankColor}40;"></div></div>
+          </div>
+          <div>
+            <div class="flex justify-between text-sm mb-1"><span class="text-secondary">Rank Progress</span><span class="font-mono">${rankProgress}%</span></div>
+            <div class="progress-track"><div class="progress-fill" style="width:${rankProgress}%;background:#8b5cf6;box-shadow:0 0 10px rgba(139,92,246,0.4);"></div></div>
+          </div>
+        </div>
+        <div style="width:240px;">
+          <h4 class="text-sm font-semibold text-secondary mb-3">Character Stats</h4>
+          ${Object.entries(state.stats).map(([stat,val])=>{
+            const colors = {strength:'#ef4444',intelligence:'#3b82f6',focus:'#8b5cf6',discipline:'#f59e0b',knowledge:'#10b981',mental_endurance:'#06b6d4'};
+            const labels = {strength:'Strength',intelligence:'Intelligence',focus:'Focus',discipline:'Discipline',knowledge:'Knowledge',mental_endurance:'Mental Endurance'};
+            return `<div class="mb-2"><div class="flex justify-between text-xs mb-1"><span class="text-muted">${labels[stat]}</span><span class="font-mono font-semibold" style="color:${colors[stat]}">${Math.round(val)}</span></div><div class="progress-track" style="height:4px;"><div class="progress-fill" style="width:${Math.min(100,val)}%;background:${colors[stat]};box-shadow:0 0 4px ${colors[stat]}40;"></div></div></div>`;
+          }).join('')}
+        </div>
+      </div>
+    </div>
+    
+    <div class="grid grid-cols-3 gap-4 mb-4">
+      <div class="card stat-card"><div class="stat-value text-green">${p.healthScore}</div><div class="stat-label">Health Score</div></div>
+      <div class="card stat-card"><div class="stat-value text-purple">${p.growthScore}</div><div class="stat-label">Growth Score</div></div>
+      <div class="card stat-card"><div class="stat-value text-cyan">${p.consistency}%</div><div class="stat-label">Consistency</div></div>
+    </div>
+    
+    <div class="grid grid-cols-2 gap-4">
+      <div class="card" style="grid-column:span 1;">
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="text-lg font-bold">Daily Check-In</h3>
+          <span class="badge" style="background:rgba(255,255,255,0.05);color:var(--text-muted);">${todayLogs.length}/${state.habits.length} Done</span>
+        </div>
+        ${incomplete.length ? `<div class="space-y">${incomplete.slice(0,6).map(h=>`
+          <div class="habit-card" onclick="quickComplete('${h.id}')">
+            <div class="habit-icon" style="background:${h.color}20;"><span style="font-size:22px">${h.icon}</span></div>
+            <div class="flex-1 min-w-0">
+              <div class="font-semibold text-sm truncate">${h.name}</div>
+              <div class="text-xs text-muted">+${h.xpReward} XP</div>
+            </div>
+            <div style="width:24px;height:24px;border-radius:50%;border:2px solid var(--border-subtle);flex-shrink:0;"></div>
+          </div>
+        `).join('')}</div>` : `<div class="text-center py-8"><div style="font-size:48px;margin-bottom:12px">🏆</div><div class="font-bold text-lg">All habits completed!</div><div class="text-sm text-muted mt-1">You are unstoppable today.</div></div>`}
+      </div>
+      <div class="card">
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="text-lg font-bold">Active Quests</h3>
+          <span class="badge" style="background:rgba(139,92,246,0.1);color:var(--accent-purple);border:1px solid rgba(139,92,246,0.2);">${activeQuests.length}</span>
+        </div>
+        <div class="space-y">
+          ${activeQuests.slice(0,4).map(q=>{
+            const progress = Math.min(100, Math.round((q.currentValue/q.targetValue)*100));
+            return `<div class="p-3 rounded-lg" style="background:rgba(255,255,255,0.02);border:1px solid var(--border-subtle);">
+              <div class="flex justify-between mb-1"><span class="text-sm font-medium">${q.title}</span><span class="text-xs font-mono text-cyan">+${q.xpReward} XP</span></div>
+              <div class="progress-track mb-1"><div class="progress-fill" style="width:${progress}%;background:var(--accent-purple);"></div></div>
+              <div class="flex justify-between text-xs"><span class="text-muted">${q.currentValue}/${q.targetValue}</span></div>
+            </div>`;
+          }).join('') || '<div class="text-center text-sm text-muted py-4">No active quests</div>'}
+        </div>
+      </div>
+    </div>
+  `;
+  document.getElementById('pageContent').innerHTML = html;
+}
+
+function quickComplete(habitId) { completeHabit(habitId); }
+
+function renderHabits() {
+  const todayStr = today();
+  const todayLogs = state.logs.filter(l=>l.date===todayStr&&l.completed);
+  const completedIds = new Set(todayLogs.map(l=>l.habitId));
+  
+  let html = `
+    <div class="flex justify-between items-center mb-4">
+      <div><h1 class="page-title">Habit Tracker</h1><p class="page-subtitle">Build your daily power through consistency</p></div>
+      <button class="btn btn-primary" onclick="openHabitModal()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        New Habit
+      </button>
+    </div>
+    <div class="grid grid-cols-3 gap-4">
+      ${state.habits.map(h=>{
+        const completed = completedIds.has(h.id);
+        const streak = getStreak(h.id);
+        const total = state.logs.filter(l=>l.habitId===h.id&&l.completed).length;
+        const consistency = getConsistency(h.id);
+        return `<div class="card ${completed ? 'card-glow' : ''}" style="border-color:${completed ? 'rgba(16,185,129,0.3)' : ''};">
+          <div class="flex items-start gap-3">
+            <div class="habit-icon" style="background:${h.color}20;"><span style="font-size:24px">${h.icon}</span></div>
+            <div class="flex-1 min-w-0">
+              <div class="font-semibold truncate">${h.name}</div>
+              <div class="flex gap-2 mt-1">
+                <span class="badge" style="background:${h.color}15;color:${h.color};border:1px solid ${h.color}30;">${CATS[h.category]}</span>
+                <span class="text-xs text-muted">+${h.xpReward} XP</span>
+              </div>
+              <div class="grid grid-cols-3 gap-2 mt-3 text-center">
+                <div class="p-2 rounded-lg bg-white-5"><div class="text-lg font-mono font-bold text-gold">${streak}</div><div class="text-[10px] text-muted">Streak</div></div>
+                <div class="p-2 rounded-lg bg-white-5"><div class="text-lg font-mono font-bold text-cyan">${total}</div><div class="text-[10px] text-muted">Total</div></div>
+                <div class="p-2 rounded-lg bg-white-5"><div class="text-lg font-mono font-bold text-purple">${consistency}%</div><div class="text-[10px] text-muted">30d</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="mt-3">
+            ${h.type !== 'binary' ? `<input type="number" id="val-${h.id}" class="input mb-2" placeholder="${h.targetUnit || 'Value'}" style="width:100%;margin-bottom:8px;">` : ''}
+            <button class="btn ${completed ? 'btn-success' : 'btn-primary'} w-full" onclick="completeHabitWithValue('${h.id}')" ${completed ? 'disabled style=opacity:0.7;' : ''}>
+              ${completed ? '✓ Done' : '⚡ Complete'}
+            </button>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+  `;
+  document.getElementById('pageContent').innerHTML = html;
+}
+
+function completeHabitWithValue(habitId) {
+  const habit = state.habits.find(h=>h.id===habitId);
+  let value = undefined;
+  if(habit && habit.type !== 'binary') {
+    const input = document.getElementById('val-'+habitId);
+    if(input) value = parseFloat(input.value) || undefined;
+  }
+  completeHabit(habitId, value);
+}
+
+function renderQuests() {
+  const active = state.quests.filter(q=>q.status==='active');
+  const completed = state.quests.filter(q=>q.status==='completed');
+  const html = `
+    <div class="flex justify-between items-center mb-4">
+      <div><h1 class="page-title">Quest Board</h1><p class="page-subtitle">Accept challenges and earn great rewards</p></div>
+      <button class="btn btn-primary" onclick="openQuestModal()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        New Quest
+      </button>
+    </div>
+    <div class="grid grid-cols-3 gap-4 mb-4">
+      <div class="card stat-card"><div class="stat-value text-cyan">${active.length}</div><div class="stat-label">Active</div></div>
+      <div class="card stat-card"><div class="stat-value text-gold">${completed.length}</div><div class="stat-label">Completed</div></div>
+      <div class="card stat-card"><div class="stat-value text-purple">${active.reduce((s,q)=>s+q.xpReward,0).toLocaleString()}</div><div class="stat-label">XP Available</div></div>
+    </div>
+    <div class="space-y">
+      ${active.map(q=>{
+        const progress = Math.min(100, Math.round((q.currentValue/q.targetValue)*100));
+        const isComplete = progress >= 100;
+        return `<div class="card ${isComplete ? 'card-glow' : ''}" style="border-color:${isComplete ? 'rgba(16,185,129,0.3)' : ''};">
+          <div class="flex items-start gap-4">
+            <div class="habit-icon" style="background:rgba(139,92,246,0.15);color:var(--accent-purple);font-size:20px;">⚔️</div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2 mb-1"><span class="font-semibold">${q.title}</span><span class="badge" style="background:rgba(0,245,255,0.1);color:var(--accent-cyan);border:1px solid rgba(0,245,255,0.2);">${q.type}</span></div>
+              <p class="text-sm text-muted mb-2">${q.description || ''}</p>
+              <div class="progress-track mb-2"><div class="progress-fill" style="width:${progress}%;background:${isComplete ? 'var(--accent-green)' : 'var(--accent-purple)'};"></div></div>
+              <div class="flex justify-between text-xs"><span class="text-muted">${q.currentValue}/${q.targetValue}</span><span class="font-mono text-cyan">+${q.xpReward} XP</span></div>
+            </div>
+            <div>
+              ${isComplete ? `<button class="btn btn-success" onclick="completeQuest('${q.id}')">✓ Complete</button>` : `<button class="btn btn-ghost" disabled>🎯 In Progress</button>`}
+            </div>
+          </div>
+        </div>`;
+      }).join('') || '<div class="text-center py-12 text-muted">No quests available. Create one!</div>'}
+    </div>
+  `;
+  document.getElementById('pageContent').innerHTML = html;
+}
+
+function renderAnalytics() {
+  const logs = state.logs;
+  const habits = state.habits;
+  const last30 = [];
+  for(let i=29;i>=0;i--) last30.push(daysAgo(i));
+  const dailyData = last30.map(d=>{
+    const dayLogs = logs.filter(l=>l.date===d&&l.completed);
+    const xp = dayLogs.reduce((s,l)=>{const h=habits.find(x=>x.id===l.habitId);return s+(h?h.xpReward:0)},0);
+    return {date:d,completions:dayLogs.length,xp};
+  });
+  const maxComp = Math.max(...dailyData.map(d=>d.completions),1);
+  
+  const habitCounts = {};
+  habits.forEach(h=>{habitCounts[h.name]=logs.filter(l=>l.habitId===h.id&&l.completed).length;});
+  const maxCount = Math.max(...Object.values(habitCounts),1);
+  
+  const heatmapYear = new Date().getFullYear();
+  const heatmapDays = [];
+  for(let m=0;m<12;m++) {
+    for(let d=1;d<=31;d++) {
+      const ds = `${heatmapYear}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      if(new Date(ds).getMonth()!==m) continue;
+      const dayLogs = logs.filter(l=>l.date===ds&&l.completed);
+      const val = habits.length ? Math.round((dayLogs.length/habits.length)*100) : 0;
+      heatmapDays.push({date:ds,month:m,value:val});
+    }
+  }
+  
+  const html = `
+    <div class="mb-4"><h1 class="page-title">Performance Analytics</h1><p class="page-subtitle">Deep insights into your growth journey</p></div>
+    <div class="grid grid-cols-6 gap-3 mb-4">
+      ${[['Consistency',state.player.consistency,'🎯','#00f5ff'],['Momentum',state.player.growthScore,'📈','#8b5cf6'],['Recovery',85,'🔄','#10b981'],['Growth',state.player.growthScore,'🔥','#f59e0b'],['Focus',70,'🧠','#ec4899'],['Discipline',state.player.consistency,'⚡','#ef4444']].map(([label,val,icon,color])=>`
+        <div class="card stat-card"><div class="stat-value" style="color:${color}">${val}%</div><div class="stat-label">${label}</div></div>
+      `).join('')}
+    </div>
+    <div class="card mb-4">
+      <h3 class="text-lg font-bold mb-4">Habit Completion Trend</h3>
+      <div style="height:180px;display:flex;align-items:end;gap:2px;">
+        ${dailyData.map(d=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;">
+          <div style="width:100%;border-radius:2px;background:rgba(0,245,255,0.6);transition:height 0.5s;" style="height:${(d.completions/maxComp)*100}%"></div>
+          <span class="text-[8px] text-muted">${d.date.slice(5)}</span>
+        </div>`).join('')}
+      </div>
+    </div>
+    <div class="card mb-4">
+      <h3 class="text-lg font-bold mb-4">Habit Performance</h3>
+      <div class="space-y">
+        ${Object.entries(habitCounts).sort((a,b)=>b[1]-a[1]).map(([name,count])=>`
+          <div>
+            <div class="flex justify-between text-sm mb-1"><span>${name}</span><span class="font-mono text-muted">${count}</span></div>
+            <div class="progress-track"><div class="progress-fill" style="width:${(count/maxCount)*100}%;background:var(--accent-purple);"></div></div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+    <div class="card">
+      <h3 class="text-lg font-bold mb-4">Activity Heatmap</h3>
+      <div style="display:flex;gap:4px;overflow-x:auto;padding-bottom:8px;">
+        ${[0,1,2,3,4,5,6,7,8,9,10,11].map(m=>{
+          const days = heatmapDays.filter(d=>d.month===m);
+          return `<div style="display:flex;flex-direction:column;gap:2px;align-items:center;">
+            <span class="text-[10px] text-muted">${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m]}</span>
+            <div style="display:flex;flex-direction:column;gap:2px;">
+              ${days.map(d=>{
+                const color = d.value===0 ? 'rgba(255,255,255,0.03)' : d.value<25 ? '#1e3a5f' : d.value<50 ? '#2563eb' : d.value<75 ? '#8b5cf6' : d.value<90 ? '#f59e0b' : '#00f5ff';
+                return `<div class="heatmap-day" style="background:${color};" title="${d.date}: ${d.value}%"></div>`;
+              }).join('')}
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+      <div class="flex items-center gap-3 mt-3 text-xs text-muted">
+        <span>Less</span>
+        <div class="flex gap-1">${[0,25,50,75,90].map(v=>`<div class="heatmap-day" style="background:${v===0?'rgba(255,255,255,0.03)':v<25?'#1e3a5f':v<50?'#2563eb':v<75?'#8b5cf6':v<90?'#f59e0b':'#00f5ff'};"></div>`).join('')}</div>
+        <span>More</span>
+      </div>
+    </div>
+  `;
+  document.getElementById('pageContent').innerHTML = html;
+}
+
+function renderAchievements() {
+  const unlocked = state.achievements.filter(a=>a.unlockedAt);
+  const html = `
+    <div class="flex justify-between items-center mb-4">
+      <div><h1 class="page-title">Achievements</h1><p class="page-subtitle">${unlocked.length}/${state.achievements.length} unlocked · ${Math.round((unlocked.length/Math.max(state.achievements.length,1))*100)}% complete</p></div>
+    </div>
+    <div class="card mb-4">
+      <div class="flex justify-between items-center mb-2"><span class="text-sm text-muted">Collection Progress</span><span class="font-mono text-gold">${unlocked.length}/${state.achievements.length}</span></div>
+      <div class="progress-track"><div class="progress-fill" style="width:${(unlocked.length/Math.max(state.achievements.length,1))*100}%;background:linear-gradient(90deg,var(--accent-gold),var(--accent-purple));"></div></div>
+    </div>
+    <div class="grid grid-cols-3 gap-4">
+      ${state.achievements.map(a=>{
+        const isUnlocked = !!a.unlockedAt;
+        const color = RARITY_COLORS[a.rarity];
+        return `<div class="card ${isUnlocked ? 'card-glow' : ''}" style="opacity:${isUnlocked?1:0.5};border-color:${isUnlocked ? 'rgba(245,158,11,0.2)' : ''};">
+          <div class="flex items-start gap-3">
+            <div style="width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;" 
+              style="background:${isUnlocked ? color+'20' : 'transparent'};border:${isUnlocked ? '2px solid '+color+'40' : '1px dashed rgba(255,255,255,0.1)'};color:${isUnlocked ? color : 'var(--text-muted)'};">
+              ${isUnlocked ? '⭐' : '🔒'}
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="font-semibold ${isUnlocked ? 'text-primary' : 'text-muted'}">${a.title}</span>
+                <span class="badge" style="background:${color}15;color:${color};border:1px solid ${color}30;">${a.rarity}</span>
+              </div>
+              <p class="text-sm text-muted mb-2">${a.desc}</p>
+              <div class="progress-track"><div class="progress-fill" style="width:${Math.min(100,(a.progress/a.max)*100)}%;background:${isUnlocked ? color : '#4b5563'};"></div></div>
+              <div class="flex justify-between mt-1"><span class="text-[10px] text-muted">${a.progress}/${a.max}</span>${isUnlocked ? `<span class="text-[10px] text-gold">Unlocked!</span>` : ''}</div>
+            </div>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+  `;
+  document.getElementById('pageContent').innerHTML = html;
+}
+
+function renderShadowArmy() {
+  const html = `
+    <div class="flex justify-between items-center mb-4">
+      <div><h1 class="page-title">Shadow Army</h1><p class="page-subtitle">Your companions grow stronger with every habit</p></div>
+      <div class="flex items-center gap-2"><span class="font-mono text-primary">${state.companions.length} Companions</span></div>
+    </div>
+    <div class="grid grid-cols-3 gap-4">
+      ${state.companions.map(c=>{
+        const habit = state.habits.find(h=>h.id===c.habitId);
+        const stageColors = ['#6b7280','#22c55e','#3b82f6','#8b5cf6','#f59e0b','#ef4444'];
+        const color = stageColors[c.stage] || '#6b7280';
+        return `<div class="card" style="border-color:${color}30;">
+          <div style="position:absolute;top:0;right:0;width:80px;height:80px;opacity:0.05;background:radial-gradient(circle at top right,${color},transparent 70%);"></div>
+          <div class="flex items-start gap-4 relative">
+            <div style="width:64px;height:64px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:32px;flex-shrink:0;" 
+              style="background:${color}15;border:2px solid ${color}40;box-shadow:0 0 20px ${color}20;">
+              ${c.image}
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2 mb-1"><h3 class="font-bold">${c.name}</h3><span class="badge" style="background:${color}15;color:${color};border:1px solid ${color}40;">${COMPANION_STAGES[c.stage]}</span></div>
+              <div class="grid grid-cols-3 gap-2 text-center mt-3">
+                <div class="p-2 rounded-lg bg-white-5"><div class="text-lg font-mono font-bold" style="color:${color}">${c.level}</div><div class="text-[10px] text-muted">Level</div></div>
+                <div class="p-2 rounded-lg bg-white-5"><div class="text-lg font-mono font-bold text-gold">${c.streak}</div><div class="text-[10px] text-muted">Streak</div></div>
+                <div class="p-2 rounded-lg bg-white-5"><div class="text-lg font-mono font-bold text-cyan">${c.maxStreak}</div><div class="text-[10px] text-muted">Best</div></div>
+              </div>
+              ${habit ? `<div class="mt-2 text-xs text-muted">Linked to: <span class="text-primary">${habit.name}</span></div>` : ''}
+            </div>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+  `;
+  document.getElementById('pageContent').innerHTML = html;
+}
+
+function renderSettings() {
+  const html = `
+    <div class="max-w-2xl">
+      <h1 class="page-title">Settings</h1><p class="page-subtitle">Configure your HabitOS experience</p>
+      
+      <div class="card mb-4">
+        <div class="flex items-center gap-3 mb-4">
+          <div style="width:40px;height:40px;border-radius:10px;background:rgba(139,92,246,0.2);display:flex;align-items:center;justify-content:center;">🎨</div>
+          <div><h3 class="font-semibold">Appearance</h3><p class="text-sm text-muted">Customize the visual experience</p></div>
+        </div>
+        <div class="flex justify-between items-center"><span class="text-sm">Theme</span><span class="text-sm text-cyan">Dark (fixed)</span></div>
+      </div>
+      
+      <div class="card mb-4">
+        <div class="flex items-center gap-3 mb-4">
+          <div style="width:40px;height:40px;border-radius:10px;background:rgba(16,185,129,0.2);display:flex;align-items:center;justify-content:center;">💾</div>
+          <div><h3 class="font-semibold">Data Management</h3><p class="text-sm text-muted">Export, import, or clear your data</p></div>
+        </div>
+        <div class="flex gap-3">
+          <button class="btn btn-primary" onclick="exportData()">📥 Export Data</button>
+          <label class="btn btn-ghost" style="cursor:pointer;">
+            📤 Import Data
+            <input type="file" accept=".json" onchange="importData(this)" style="display:none;">
+          </label>
+          <button class="btn btn-danger" onclick="clearData()">🗑️ Clear All</button>
+        </div>
+      </div>
+      
+      <div class="card">
+        <div class="flex items-center gap-3 mb-4">
+          <div style="width:40px;height:40px;border-radius:10px;background:rgba(245,158,11,0.2);display:flex;align-items:center;justify-content:center;">⚙️</div>
+          <div><h3 class="font-semibold">About HabitOS</h3><p class="text-sm text-muted">Monarch Edition v1.0.0</p></div>
+        </div>
+        <p class="text-sm text-muted">HabitOS Monarch Edition is a Solo Leveling-inspired personal growth operating system.</p>
+        <p class="text-sm text-muted mt-1">All data is stored locally on your device. No data leaves your browser.</p>
+      </div>
+    </div>
+  `;
+  document.getElementById('pageContent').innerHTML = html;
+}
+
+// ============================
+// MODALS
+// ============================
+
+function openModal(content) {
+  document.getElementById('modalContent').innerHTML = content;
+  document.getElementById('modal').classList.add('active');
+}
+function closeModal() { document.getElementById('modal').classList.remove('active'); }
+document.getElementById('modal').addEventListener('click', e => { if(e.target===document.getElementById('modal')) closeModal(); });
+
+function openHabitModal() {
+  openModal(`
+    <h3 class="text-xl font-bold mb-4">Create New Habit</h3>
+    <form onsubmit="event.preventDefault(); createHabitFromForm(this);" class="space-y">
+      <div><label class="text-sm text-muted">Name</label><input name="name" class="input" placeholder="e.g., Morning Meditation" required></div>
+      <div><label class="text-sm text-muted">Category</label><select name="category" class="input select">${Object.entries(CATS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></div>
+      <div><label class="text-sm text-muted">Type</label><select name="type" class="input select"><option value="binary">Binary (Yes/No)</option><option value="quantity">Quantity</option><option value="time">Time</option><option value="score">Score (1-5)</option></select></div>
+      <div><label class="text-sm text-muted">XP Reward</label><input name="xp" type="number" class="input" value="50"></div>
+      <div><label class="text-sm text-muted">Target Value (optional)</label><input name="target" type="number" class="input" placeholder="e.g., 20"></div>
+      <div><label class="text-sm text-muted">Unit</label><input name="unit" class="input" placeholder="e.g., pages, minutes"></div>
+      <div class="flex gap-3 mt-4">
+        <button type="submit" class="btn btn-primary">Create Habit</button>
+        <button type="button" class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      </div>
+    </form>
+  `);
+}
+
+function createHabitFromForm(form) {
+  const fd = new FormData(form);
+  const habit = {
+    id: uid(), name: fd.get('name'), type: fd.get('type'), category: fd.get('category'),
+    xpReward: parseInt(fd.get('xp')) || 50, targetValue: parseFloat(fd.get('target')) || undefined,
+    targetUnit: fd.get('unit') || undefined, color: CAT_COLORS[fd.get('category')] || '#00f5ff',
+    icon: CAT_ICONS[fd.get('category')] || '⭐', created: today(), order: state.habits.length
+  };
+  state.habits.push(habit);
+  const typeMap = {fitness:'warrior',learning:'scholar',mental:'monk',focus:'guardian',discipline:'guardian',creative:'rogue',social:'rogue',career:'hacker'};
+  state.companions.push({id:uid(),name:'Shadow of '+habit.name,type:typeMap[habit.category]||'warrior',stage:0,habitId:habit.id,level:1,xp:0,streak:0,maxStreak:0,image:COMPANION_EMOJIS[typeMap[habit.category]]||'👤'});
+  saveState(); closeModal(); renderHabits();
+}
+
+function openQuestModal() {
+  openModal(`
+    <h3 class="text-xl font-bold mb-4">Create New Quest</h3>
+    <form onsubmit="event.preventDefault(); createQuestFromForm(this);" class="space-y">
+      <div><label class="text-sm text-muted">Title</label><input name="title" class="input" placeholder="Quest name..." required></div>
+      <div><label class="text-sm text-muted">Type</label><select name="type" class="input select"><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="main">Main</option></select></div>
+      <div><label class="text-sm text-muted">Target Value</label><input name="target" type="number" class="input" value="1"></div>
+      <div><label class="text-sm text-muted">XP Reward</label><input name="xp" type="number" class="input" value="100"></div>
+      <div><label class="text-sm text-muted">Description</label><textarea name="desc" class="input" rows="2" placeholder="Describe the quest..."></textarea></div>
+      <div class="flex gap-3 mt-4">
+        <button type="submit" class="btn btn-primary">Create Quest</button>
+        <button type="button" class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      </div>
+    </form>
+  `);
+}
+
+function createQuestFromForm(form) {
+  const fd = new FormData(form);
+  createQuest({
+    title: fd.get('title'), type: fd.get('type'), targetValue: parseInt(fd.get('target')) || 1,
+    xpReward: parseInt(fd.get('xp')) || 100, description: fd.get('desc') || ''
+  });
+}
+
+// ============================
+// DATA ACTIONS
+// ============================
+
+function exportData() {
+  const data = JSON.stringify(state, null, 2);
+  const blob = new Blob([data], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `habitos-backup-${today()}.json`;
+  a.click(); URL.revokeObjectURL(url);
+}
+
+function importData(input) {
+  const file = input.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try { state = JSON.parse(e.target.result); saveState(); location.reload(); }
+    catch(err) { alert('Import failed: invalid file'); }
+  };
+  reader.readAsText(file);
+}
+
+function clearData() {
+  if(confirm('WARNING: This permanently deletes ALL data. Cannot be undone. Are you sure?')) {
+    localStorage.removeItem('habitos_v2'); location.reload();
+  }
+}
+
+function toggleNotifications() {
+  const panel = document.getElementById('notifPanel');
+  panel.classList.toggle('hidden');
+  if(!panel.classList.contains('hidden')) {
+    document.getElementById('notifList').innerHTML = notifications.length ? notifications.slice(0,10).map(n=>`
+      <div class="notification-item" onclick="this.style.opacity=0.5">
+        <div class="notification-dot" style="background:${n.type==='level_up'?'var(--accent-green)':n.type==='rank_up'?'var(--accent-gold)':n.type==='achievement'?'var(--accent-purple)':'var(--accent-cyan)'};"></div>
+        <div><div class="text-sm font-medium">${n.title}</div><div class="text-xs text-muted">${n.message}</div></div>
+      </div>
+    `).join('') : '<div class="text-center text-sm text-muted py-4">No messages</div>';
+  }
+}
+
+function showPage(page) {
+  currentPage = page;
+  renderPage();
+}
+
+// ============================
+// INIT
+// ============================
+
+function init() {
+  initCompanions();
+  initAchievements();
+  state.player.xpToNext = xpForLevel(state.player.level);
+  updateStreaks();
+  saveState();
+  renderSidebar();
+  renderPage();
+  if(state.firstVisit) {
+    state.firstVisit = false;
+    saveState();
+    addNotif('info','Welcome, Hunter','HabitOS Monarch Edition initialized. Your journey begins now.');
+  }
+}
+
+init();
+</script>
+</body>
+</html>
